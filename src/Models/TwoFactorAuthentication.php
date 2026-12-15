@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MertAydin\\TwoFactorAuth\\Models;
+namespace MertAydin\TwoFactorAuth\Models;
 
-use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\Database\Eloquent\Model;
 
 class TwoFactorAuthentication extends Model
 {
@@ -14,4 +14,9 @@ class TwoFactorAuthentication extends Model
         'enabled_at' => 'datetime',
         'recovery_codes' => 'array',
     ];
+
+    public function getTable(): string
+    {
+        return config('two-factor-auth.table', parent::getTable());
+    }
 }
