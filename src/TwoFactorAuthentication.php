@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace MertAydin\\TwoFactorAuth;
+namespace MertAydin\TwoFactorAuth;
 
-use BaconQrCode\\Renderer\\Image\\SvgImageBackEnd;
-use BaconQrCode\\Renderer\\ImageRenderer;
-use BaconQrCode\\Renderer\\RendererStyle\\RendererStyle;
-use BaconQrCode\\Writer;
-use Illuminate\\Database\\Eloquent\\Model;
-use Illuminate\\Support\\Facades\\Crypt;
-use Illuminate\\Support\\Str;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class TwoFactorAuthentication
 {
@@ -56,13 +57,14 @@ class TwoFactorAuthentication
 
     public function verify(Model $user, string $code): bool
     {
-        if ($this->verifyTotp($user, $code)) {
-            return true;
-        }
-
         $record = $user->twoFactorAuthentication()->first();
+
         if (! $record || ! $record->enabled_at) {
             return false;
+        }
+
+        if ($this->verifyTotp($user, $code)) {
+            return true;
         }
 
         $remaining = [];
@@ -88,13 +90,14 @@ class TwoFactorAuthentication
     public function verifyTotp(Model $user, string $code): bool
     {
         $record = $user->twoFactorAuthentication()->first();
+
         if (! $record || ! $record->secret) {
             return false;
         }
 
         try {
             $secret = Crypt::decryptString($record->secret);
-        } catch (\\Throwable) {
+        } catch (Throwable) {
             return false;
         }
 
@@ -102,14 +105,14 @@ class TwoFactorAuthentication
         $period = (int) config('two-factor-auth.period', 30);
         $window = (int) config('two-factor-auth.window', 1);
 
-        if (! preg_match('/^\\d{'.$digits.'}$/', $code) || $period < 1) {
+        if ($digits < 6 || $digits > 8 || $period < 1 || $window < 0 || ! preg_match('/^\d{'.$digits.'}$/', $code)) {
             return false;
         }
 
-        $counter = (int) floor(now()->timestamp / $period);
+        $counter = intdiv(now()->timestamp, $period);
 
         for ($offset = -$window; $offset <= $window; $offset++) {
-            if (hash_equals($this->hotp($secret, $counter + $offset, $digits), $code)) {
+            if ($counter + $offset >= 0 && hash_equals($this->hotp($secret, $counter + $offset, $digits), $code)) {
                 return true;
             }
         }
@@ -131,7 +134,7 @@ class TwoFactorAuthentication
     {
         $issuer = (string) config('two-factor-auth.issuer', 'Laravel');
         $account = (string) ($user->email ?? $user->getAuthIdentifier());
-        $label = rawurlencode($issuer.':'.$account);
+        $label = rawurlencode($issuer).':'.rawurlencode($account);
 
         return 'otpauth://totp/'.$label.'?'.http_build_query([
             'secret' => $secret,
@@ -156,11 +159,13 @@ class TwoFactorAuthentication
     {
         $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
         $bits = '';
+
         foreach (str_split($data) as $char) {
             $bits .= str_pad(decbin(ord($char)), 8, '0', STR_PAD_LEFT);
         }
 
         $encoded = '';
+
         foreach (str_split($bits, 5) as $chunk) {
             if (strlen($chunk) === 5) {
                 $encoded .= $alphabet[bindec($chunk)];
@@ -178,13 +183,16 @@ class TwoFactorAuthentication
 
         foreach (str_split($secret) as $char) {
             $position = strpos($alphabet, $char);
+
             if ($position === false) {
                 throw new RuntimeException('Invalid Base32 secret.');
             }
+
             $bits .= str_pad(decbin($position), 5, '0', STR_PAD_LEFT);
         }
 
         $binary = '';
+
         foreach (str_split($bits, 8) as $chunk) {
             if (strlen($chunk) === 8) {
                 $binary .= chr(bindec($chunk));
