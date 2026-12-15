@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MertAydin\\TwoFactorAuth;
+namespace MertAydin\TwoFactorAuth;
 
-use Illuminate\\Support\\ServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
 class TwoFactorAuthServiceProvider extends ServiceProvider
 {
