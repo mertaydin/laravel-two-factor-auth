@@ -1,6 +1,8 @@
 {
     "preset": "laravel",
     "rules": {
-        "new_with_parentheses": false
+        "new_with_parentheses": false,
+        "integer_literal_case": false,
+        "unary_operator_spaces": false
     }
 }
