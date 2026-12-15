@@ -19,4 +19,5 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer validate --no-check-publish
-      - run: composer audit --locked || composer audit
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer audit
