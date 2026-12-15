@@ -1,5 +1,4 @@
 <?php
-
 return [
     'issuer' => env('APP_NAME', 'Laravel'),
     'digits' => 6,
