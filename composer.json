@@ -1,7 +1,19 @@
 {
   "name": "mertaydin/laravel-two-factor-auth",
-  "description": "Lightweight Laravel two-factor authentication with TOTP, authenticator app QR codes, encrypted secrets, and one-time recovery codes.",
-  "keywords": ["laravel", "two-factor-authentication", "two-factor", "2fa", "totp", "authenticator", "google-authenticator", "microsoft-authenticator", "qr-code", "recovery-codes", "security"],
+  "description": "A lightweight, database-agnostic Laravel TOTP toolkit for authenticator QR codes, code verification, optional secret encryption, and recovery-code helpers.",
+  "keywords": [
+    "laravel",
+    "two-factor-authentication",
+    "two-factor",
+    "2fa",
+    "totp",
+    "authenticator",
+    "google-authenticator",
+    "microsoft-authenticator",
+    "qr-code",
+    "recovery-codes",
+    "security"
+  ],
   "type": "library",
   "license": "MIT",
   "require": {
@@ -28,7 +40,9 @@
   },
   "extra": {
     "laravel": {
-      "providers": ["MertAydin\\TwoFactorAuth\\TwoFactorAuthServiceProvider"]
+      "providers": [
+        "MertAydin\\TwoFactorAuth\\TwoFactorAuthServiceProvider"
+      ]
     }
   },
   "scripts": {

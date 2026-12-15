@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.1
+
+- Fix Markdown code fences and improve the English and Turkish documentation.
+- Clarify that the package is a database-agnostic TOTP toolkit and does not manage application login flows or persistence.
+- Update the Composer package description and metadata.
+
 ## 0.2.0
 
 - Remove the package-owned database table and migration requirement.
