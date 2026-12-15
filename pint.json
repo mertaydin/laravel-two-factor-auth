@@ -3,6 +3,7 @@
     "rules": {
         "new_with_parentheses": false,
         "integer_literal_case": false,
-        "unary_operator_spaces": false
+        "unary_operator_spaces": false,
+        "blank_line_before_statement": false
     }
 }
