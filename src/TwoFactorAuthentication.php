@@ -147,7 +147,7 @@ class TwoFactorAuthentication
 
     private function hotp(string $secret, int $counter, int $digits): string
     {
-        $binaryCounter = pack('N2', ($counter >> 32) & 0xffffffff, $counter & 0xffffffff);
+        $binaryCounter = pack('N2', ($counter >> 32) & 0xFFFFFFFF, $counter & 0xFFFFFFFF);
         $hash = hash_hmac('sha1', $binaryCounter, $this->base32Decode($secret), true);
         $offset = ord($hash[strlen($hash) - 1]) & 0x0f;
         $value = unpack('N', substr($hash, $offset, 4))[1] & 0x7fffffff;
