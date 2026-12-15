@@ -9,110 +9,90 @@
 
 **[Türkçe](README.tr.md)**
 
-A small TOTP-based two-factor authentication package for Laravel. It supports authenticator apps such as Google Authenticator and Microsoft Authenticator, SVG QR codes, and one-time recovery codes.
+A small, database-agnostic TOTP toolkit for Laravel. It generates authenticator secrets and SVG QR codes, verifies TOTP codes, and provides optional recovery-code helpers.
 
 ## Features
 
 - RFC 6238-compatible TOTP verification.
-- Works with Google Authenticator, Microsoft Authenticator, and compatible apps.
-- SVG QR code generation with bacon/bacon-qr-code.
-- TOTP secrets encrypted with Laravel's application encryption.
-- One-time recovery codes stored as password hashes.
-- Eloquent trait and route middleware.
+- Compatible with Google Authenticator, Microsoft Authenticator, and other TOTP apps.
+- SVG QR generation using bacon/bacon-qr-code.
+- Optional Laravel encryption helpers for secrets.
+- Optional recovery-code generation and password hashing.
+- No package-owned database table, migration, model, trait, middleware, or login flow.
 - Supports Laravel 10, 11, 12, and 13.
 
 ## Requirements
 
 - PHP 8.2+
 - Laravel 10, 11, 12 or 13
-- XMLWriter PHP extension (for SVG QR output)
+- XMLWriter PHP extension
 
 ## Installation
 
-```bash
+\`\`\`bash
 composer require mertaydin/laravel-two-factor-auth
-php artisan migrate
-```
+\`\`\`
 
-Publish the configuration if needed:
+**No migration is required.** Store the enabled flag, secret, and recovery-code hashes in your own user/staff table or wherever your application manages authentication data.
 
-```bash
+Publish the optional configuration if needed:
+
+\`\`\`bash
 php artisan vendor:publish --tag=two-factor-auth-config
-```
-
-## Add the trait
-
-```php
-use MertAydin\TwoFactorAuth\Concerns\HasTwoFactorAuthentication;
-
-class User extends Authenticatable
-{
-    use HasTwoFactorAuthentication;
-}
-```
+\`\`\`
 
 ## Generate a secret and QR code
 
-```php
+\`\`\`php
 use MertAydin\TwoFactorAuth\TwoFactorAuthentication;
 
-$setup = app(TwoFactorAuthentication::class)->generateSecret($user);
+$twoFactor = app(TwoFactorAuthentication::class);
+$setup = $twoFactor->generateSecret(account: $staff->email, issuer: config('app.name'));
 
-// $setup['secret']  - show once to the user as a manual entry key
-// $setup['uri']     - otpauth:// provisioning URI
-// $setup['qr_code'] - SVG markup
-```
+// Persist the secret in your own column. Encrypt it at rest:
+$staff->google2fa_secret = $twoFactor->encryptSecret($setup['secret']);
+$staff->save();
 
-Render the generated SVG in a Blade view:
+// Pass $setup['qr_code'] to your Blade view.
+\`\`\`
 
-```blade
+Render the SVG:
+
+\`\`\`blade
 {!! $setup['qr_code'] !!}
-```
+\`\`\`
 
-Ask the user to enter the authenticator code, then enable 2FA:
+The returned array contains secret, otpauth URI, and SVG markup.
 
-```php
-$recoveryCodes = app(TwoFactorAuthentication::class)->enable($user, (string) $request->input('code'));
+## Verify a code using your own stored secret
 
-if ($recoveryCodes === false) {
-    // Invalid code: do not enable 2FA.
+\`\`\`php
+$secret = $twoFactor->decryptSecret($staff->google2fa_secret);
+
+if ($twoFactor->verifyCode($secret, (string) $request->input('code'))) {
+    // Mark the user's 2FA challenge as passed in your own login flow.
 }
-```
+\`\`\`
 
-Display the returned recovery codes once. They are stored as password hashes.
+If your application stores the secret as plain Base32, pass it directly to verifyCode() without decryptSecret().
 
-## Verify and disable
+## Optional recovery codes
 
-```php
-$valid = app(TwoFactorAuthentication::class)->verify($user, $code);
-app(TwoFactorAuthentication::class)->disable($user);
-```
+\`\`\`php
+$codes = $twoFactor->generateRecoveryCodes();
+$hashes = array_map($twoFactor->hashRecoveryCode(...), $codes);
+// Persist hashes using your own storage and show plain codes once.
+\`\`\`
 
-The verify method accepts either a current TOTP code or an unused recovery code. A recovery code is consumed after successful use.
-
-## Protect routes
-
-Register the middleware alias in your application's middleware configuration, then apply it to routes that require completed 2FA:
-
-```php
-use MertAydin\TwoFactorAuth\Http\Middleware\RequireTwoFactorAuthentication;
-
-->withMiddleware(function ($middleware) {
-    $middleware->alias([
-        '2fa' => RequireTwoFactorAuthentication::class,
-    ]);
-})
-```
-
-The application must provide a named route matching the two-factor-auth.middleware_redirect config value (default: two-factor.challenge) and set the two_factor_auth_passed_for session key to the authenticated user's ID after successful challenge verification.
+When a recovery code is submitted, verify it against your stored hashes with verifyRecoveryCode(), then remove the matching hash from your storage. The package does not persist or consume recovery codes.
 
 ## Security notes
 
-- TOTP secrets are encrypted using Laravel's application encryption key.
-- Recovery codes are stored as password hashes and are single-use.
-- Use HTTPS and keep APP_KEY secret and backed up.
-- Never log or expose a user's TOTP secret, provisioning URI, or recovery codes.
-- The package does not replace your application's login flow; integrate the challenge into your existing authentication flow.
+- Encrypt TOTP secrets at rest.
+- Never log or expose TOTP secrets, provisioning URIs, or recovery codes.
+- Use HTTPS and protect your APP_KEY.
+- Apply rate limiting to your verification endpoint.
+- Consider preventing TOTP replay in your own challenge flow.
 
 ## Security Vulnerabilities
 
@@ -120,4 +100,4 @@ Please do not report security vulnerabilities in public issues. Use GitHub's pri
 
 ## License
 
-The MIT License (MIT). See LICENSE.
+MIT. See LICENSE.

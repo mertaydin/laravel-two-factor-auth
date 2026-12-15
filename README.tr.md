@@ -9,98 +9,93 @@
 
 **[English](README.md)**
 
-Laravel için küçük ve TOTP tabanlı bir iki aşamalı doğrulama paketidir. Google Authenticator, Microsoft Authenticator ve uyumlu uygulamalarla çalışır. SVG QR kodları ve tek kullanımlık kurtarma kodları sunar.
+Laravel için küçük, veritabanından bağımsız bir TOTP aracıdır. Authenticator secret ve SVG QR kodu üretir, TOTP kodlarını doğrular ve isteğe bağlı kurtarma kodu yardımcıları sunar.
 
 ## Özellikler
 
 - RFC 6238 uyumlu TOTP doğrulaması.
 - Google Authenticator, Microsoft Authenticator ve uyumlu uygulamalarla çalışma.
 - bacon/bacon-qr-code ile SVG QR kod üretimi.
-- TOTP secret değerlerinin Laravel uygulama anahtarıyla şifrelenmesi.
-- Hash olarak saklanan tek kullanımlık kurtarma kodları.
-- Eloquent trait ve route middleware.
+- Secret değerleri için isteğe bağlı Laravel şifreleme yardımcıları.
+- İsteğe bağlı kurtarma kodu üretimi ve parola hash'i.
+- Paketin kendi tablosu, migration'ı, modeli, trait'i, middleware'i veya login akışı yoktur.
 - Laravel 10, 11, 12 ve 13 desteği.
 
 ## Gereksinimler
 
 - PHP 8.2+
 - Laravel 10, 11, 12 veya 13
-- SVG QR çıktısı için PHP XMLWriter eklentisi
+- PHP XMLWriter eklentisi
 
 ## Kurulum
 
-```bash
+\`\`\`bash
 composer require mertaydin/laravel-two-factor-auth
-php artisan migrate
-```
+\`\`\`
 
-Ayar dosyasını yayınlamak için:
+**Migration çalıştırmanız gerekmez.** 2FA durumunu, secret değerini ve kurtarma kodu hash'lerini kendi users veya staff tablonuzda saklayabilirsiniz.
 
-```bash
+İsteğe bağlı ayar dosyasını yayınlamak için:
+
+\`\`\`bash
 php artisan vendor:publish --tag=two-factor-auth-config
-```
-
-## User modeline trait ekleme
-
-```php
-use MertAydin\TwoFactorAuth\Concerns\HasTwoFactorAuthentication;
-
-class User extends Authenticatable
-{
-    use HasTwoFactorAuthentication;
-}
-```
+\`\`\`
 
 ## Secret ve QR kod oluşturma
 
-```php
+\`\`\`php
 use MertAydin\TwoFactorAuth\TwoFactorAuthentication;
 
-$setup = app(TwoFactorAuthentication::class)->generateSecret($user);
-```
+$twoFactor = app(TwoFactorAuthentication::class);
+$setup = $twoFactor->generateSecret(account: $staff->email, issuer: config('app.name'));
 
-$setup dizisi secret, otpauth URI ve SVG QR çıktısını içerir. QR kodunu Blade içerisinde gösterebilirsiniz:
+// Secret değerini kendi kolonunuzda şifreli saklayın.
+$staff->google2fa_secret = $twoFactor->encryptSecret($setup['secret']);
+$staff->save();
+\`\`\`
 
-```blade
+QR kodunu Blade içerisinde gösterin:
+
+\`\`\`blade
 {!! $setup['qr_code'] !!}
-```
+\`\`\`
 
-Kullanıcı doğrulama uygulamasındaki kodu girdikten sonra 2FA'yı etkinleştirin:
+Dönen dizide secret, otpauth URI ve SVG QR çıktısı bulunur.
 
-```php
-$recoveryCodes = app(TwoFactorAuthentication::class)->enable($user, (string) $request->input('code'));
+## Kendi kolonunuzdaki secret ile doğrulama
 
-if ($recoveryCodes === false) {
-    // Kod geçersiz; 2FA etkinleştirilmez.
+\`\`\`php
+$secret = $twoFactor->decryptSecret($staff->google2fa_secret);
+
+if ($twoFactor->verifyCode($secret, (string) $request->input('code'))) {
+    // Kendi login/session akışınızda 2FA doğrulamasını tamamlayın.
 }
-```
+\`\`\`
 
-Kurtarma kodlarını kullanıcıya yalnızca bir kez gösterin. Veritabanında hash olarak saklanırlar.
+Secret değerini düz Base32 olarak saklıyorsanız decryptSecret() çağırmadan doğrudan verifyCode() metoduna verebilirsiniz.
 
-## Doğrulama ve devre dışı bırakma
+## İsteğe bağlı kurtarma kodları
 
-```php
-$valid = app(TwoFactorAuthentication::class)->verify($user, $code);
-app(TwoFactorAuthentication::class)->disable($user);
-```
+\`\`\`php
+$codes = $twoFactor->generateRecoveryCodes();
+$hashes = array_map($twoFactor->hashRecoveryCode(...), $codes);
 
-verify metodu geçerli TOTP kodunu veya kullanılmamış bir kurtarma kodunu kabul eder. Kurtarma kodu başarılı kullanımın ardından tüketilir.
+// Hash değerlerini kendi tablonuzda saklayın ve düz kodları kullanıcıya yalnızca bir kez gösterin.
+\`\`\`
 
-## Route koruması
-
-RequireTwoFactorAuthentication middleware sınıfını uygulamanızın middleware alias listesine 2fa adıyla ekleyin ve korumak istediğiniz route'larda kullanın. Doğrulama tamamlandığında two_factor_auth_passed_for session anahtarını kullanıcının ID değeriyle ayarlayın. Challenge yönlendirmesi için varsayılan two-factor.challenge isimli route'u uygulamanızda tanımlayın.
+Kullanılan kodu verifyRecoveryCode() ile doğrulayıp kendi kaydınızdan silin. Paket kurtarma kodlarını veritabanına yazmaz veya tüketmez.
 
 ## Güvenlik
 
-- TOTP secret değerleri Laravel uygulama anahtarıyla şifrelenir.
-- Kurtarma kodları hash olarak saklanır ve tek kullanımlıktır.
-- HTTPS kullanın; APP_KEY değerini gizli ve yedekli tutun.
-- TOTP secret, provisioning URI veya kurtarma kodlarını loglamayın ve dışarı açmayın.
-- Paket mevcut login akışınızın yerine geçmez; challenge adımını kendi kimlik doğrulama akışınıza entegre etmeniz gerekir.
+- TOTP secret değerlerini veritabanında şifreli saklayın.
+- Secret, provisioning URI veya kurtarma kodlarını loglamayın.
+- HTTPS kullanın ve APP_KEY değerini koruyun.
+- Doğrulama endpoint'inize rate limiting uygulayın.
+- Aynı TOTP kodunun tekrar kullanımını engellemeyi değerlendirin.
 
 ## Güvenlik Açığı Bildirimi
 
-Güvenlik açıklarını herkese açık issue olarak bildirmeyin. Bu depo için GitHub'ın özel güvenlik bildirimi özelliğini kullanın.
+Güvenlik açıklarını herkese açık issue olarak bildirmeyin. GitHub özel güvenlik bildirimi özelliğini kullanın.
 
 ## Lisans
 

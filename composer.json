@@ -1,28 +1,12 @@
 {
   "name": "mertaydin/laravel-two-factor-auth",
   "description": "Lightweight Laravel two-factor authentication with TOTP, authenticator app QR codes, encrypted secrets, and one-time recovery codes.",
-  "keywords": [
-    "laravel",
-    "two-factor-authentication",
-    "two-factor",
-    "2fa",
-    "totp",
-    "authenticator",
-    "google-authenticator",
-    "microsoft-authenticator",
-    "qr-code",
-    "recovery-codes",
-    "security"
-  ],
+  "keywords": ["laravel", "two-factor-authentication", "two-factor", "2fa", "totp", "authenticator", "google-authenticator", "microsoft-authenticator", "qr-code", "recovery-codes", "security"],
   "type": "library",
   "license": "MIT",
   "require": {
     "php": "^8.2",
-    "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
-    "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
     "illuminate/encryption": "^10.0|^11.0|^12.0|^13.0",
-    "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
-    "illuminate/routing": "^10.0|^11.0|^12.0|^13.0",
     "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
     "bacon/bacon-qr-code": "^3.0",
     "ext-xmlwriter": "*"
@@ -44,9 +28,7 @@
   },
   "extra": {
     "laravel": {
-      "providers": [
-        "MertAydin\\TwoFactorAuth\\TwoFactorAuthServiceProvider"
-      ]
+      "providers": ["MertAydin\\TwoFactorAuth\\TwoFactorAuthServiceProvider"]
     }
   },
   "scripts": {
