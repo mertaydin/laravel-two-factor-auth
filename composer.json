@@ -1,6 +1,19 @@
 {
   "name": "mertaydin/laravel-two-factor-auth",
-  "description": "A lightweight TOTP two-factor authentication package for Laravel.",
+  "description": "Lightweight Laravel two-factor authentication with TOTP, authenticator app QR codes, encrypted secrets, and one-time recovery codes.",
+  "keywords": [
+    "laravel",
+    "two-factor-authentication",
+    "two-factor",
+    "2fa",
+    "totp",
+    "authenticator",
+    "google-authenticator",
+    "microsoft-authenticator",
+    "qr-code",
+    "recovery-codes",
+    "security"
+  ],
   "type": "library",
   "license": "MIT",
   "require": {
