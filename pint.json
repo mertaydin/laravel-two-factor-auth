@@ -6,6 +6,9 @@
         "unary_operator_spaces": false,
         "blank_line_before_statement": false,
         "class_attributes_separation": false,
-        "blank_line_after_opening_tag": false
+        "blank_line_after_opening_tag": false,
+        "single_line_after_imports": false,
+        "control_structure_braces": false,
+        "no_multiple_statements_per_line": false
     }
 }
