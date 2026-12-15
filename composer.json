@@ -1,0 +1,44 @@
+{
+  "name": "mertaydin/laravel-two-factor-auth",
+  "description": "A lightweight TOTP two-factor authentication package for Laravel.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.2",
+    "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
+    "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
+    "illuminate/encryption": "^10.0|^11.0|^12.0|^13.0",
+    "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
+    "illuminate/routing": "^10.0|^11.0|^12.0|^13.0",
+    "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+    "bacon/bacon-qr-code": "^3.0"
+  },
+  "require-dev": {
+    "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+    "phpunit/phpunit": "^10.5|^11.0|^12.0|^13.0",
+    "laravel/pint": "^1.30"
+  },
+  "autoload": {
+    "psr-4": {
+      "MertAydin\\TwoFactorAuth\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "MertAydin\\TwoFactorAuth\\Tests\\": "tests/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "MertAydin\\TwoFactorAuth\\TwoFactorAuthServiceProvider"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "format": "pint"
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
