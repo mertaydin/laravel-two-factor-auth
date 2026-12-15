@@ -11,7 +11,8 @@
     "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
     "illuminate/routing": "^10.0|^11.0|^12.0|^13.0",
     "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
-    "bacon/bacon-qr-code": "^3.0"
+    "bacon/bacon-qr-code": "^3.0",
+    "ext-xmlwriter": "*"
   },
   "require-dev": {
     "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
