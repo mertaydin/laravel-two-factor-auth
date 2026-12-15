@@ -24,7 +24,7 @@ php artisan vendor:publish --tag=two-factor-auth-config
 ## Add the trait
 
 ```php
-use MertAydin\\TwoFactorAuth\\Concerns\\HasTwoFactorAuthentication;
+use MertAydin\TwoFactorAuth\Concerns\HasTwoFactorAuthentication;
 
 class User extends Authenticatable
 {
@@ -35,7 +35,7 @@ class User extends Authenticatable
 ## Generate a secret and QR code
 
 ```php
-use MertAydin\\TwoFactorAuth\\TwoFactorAuthentication;
+use MertAydin\TwoFactorAuth\TwoFactorAuthentication;
 
 $setup = app(TwoFactorAuthentication::class)->generateSecret($user);
 
@@ -44,7 +44,7 @@ $setup = app(TwoFactorAuthentication::class)->generateSecret($user);
 // $setup['qr_code'] - SVG markup
 ```
 
-Render the SVG in a Blade view only when it comes from this package:
+Render the generated SVG in a Blade view:
 
 ```blade
 {!! $setup['qr_code'] !!}
@@ -53,7 +53,7 @@ Render the SVG in a Blade view only when it comes from this package:
 Ask the user to enter the authenticator code, then enable 2FA:
 
 ```php
-$recoveryCodes = app(TwoFactorAuthentication::class)->enable($user, $request->string('code'));
+$recoveryCodes = app(TwoFactorAuthentication::class)->enable($user, (string) $request->input('code'));
 
 if ($recoveryCodes === false) {
     // Invalid code: do not enable 2FA.
@@ -76,7 +76,7 @@ The `verify` method accepts either a current TOTP code or an unused recovery cod
 Register the middleware alias in your application's middleware configuration, then apply it to routes that require completed 2FA:
 
 ```php
-use MertAydin\\TwoFactorAuth\\Http\\Middleware\\RequireTwoFactorAuthentication;
+use MertAydin\TwoFactorAuth\Http\Middleware\RequireTwoFactorAuthentication;
 
 ->withMiddleware(function ($middleware) {
     $middleware->alias([
