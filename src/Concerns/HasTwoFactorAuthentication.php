@@ -6,6 +6,7 @@ namespace MertAydin\TwoFactorAuth\Concerns;
 
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use MertAydin\TwoFactorAuth\Models\TwoFactorAuthentication as TwoFactorAuthenticationModel;
+use MertAydin\TwoFactorAuth\TwoFactorAuthentication;
 
 trait HasTwoFactorAuthentication
 {
@@ -16,6 +17,6 @@ trait HasTwoFactorAuthentication
 
     public function hasTwoFactorEnabled(): bool
     {
-        return app(\MertAydin\TwoFactorAuth\TwoFactorAuthentication::class)->enabled($this);
+        return app(TwoFactorAuthentication::class)->enabled($this);
     }
 }
