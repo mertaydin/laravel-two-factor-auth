@@ -1,3 +1,9 @@
+## 0.2.2 - 2026-12-22
+
+- Pin GitHub Actions to current immutable releases, including setup-php 2.41.0 and checkout v7.
+- Add weekly Dependabot updates for Composer dependencies and GitHub Actions.
+- Expand security CI to audit current dependencies, check PHP syntax and formatting, and run the test suite.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
